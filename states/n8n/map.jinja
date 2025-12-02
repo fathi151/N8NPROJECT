@@ -1,0 +1,25 @@
+# -*- coding: utf-8 -*-
+# vim: ft=jinja
+
+{#- Start with defaults from defaults.yaml #}
+{% import_yaml "n8n/defaults.yaml" as default_settings %}
+
+{#- Check if running in local mode #}
+{% set local_mode = salt['pillar.get']('n8n:local:enabled', False) %}
+
+{#- Retrieve variables from the pillar #}
+{% if local_mode %}
+  {#- Local mode - use local pillar #}
+  {% set n8n = salt['pillar.get']('n8n', default=default_settings.n8n, merge=True) %}
+  {#- Override for local development #}
+  {% do n8n.update({'service_type': n8n.local.service_type | default('NodePort')}) %}
+  {% do n8n.update({'service_port': n8n.local.service_nodeport | default(30678)}) %}
+{% else %}
+  {#- Production mode - use ifriqya pillar #}
+  {% set n8n = salt['pillar.get']('ifriqya:lookup:n8n', default=default_settings.n8n, merge=True) %}
+{% endif %}
+
+{#- Ensure ArgoCD settings are available #}
+{% if 'argocd' not in n8n %}
+  {% do n8n.update({'argocd': default_settings.n8n.argocd}) %}
+{% endif %}

@@ -1,0 +1,22 @@
+# -*- coding: utf-8 -*-
+# Default values for n8n chart
+
+replicaCount: 1
+
+image:
+  repository: n8nio/n8n
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 5678
+
+resources: {}
+
+env:
+  N8N_PORT: "5678"
+
+persistence:
+  enabled: false
+

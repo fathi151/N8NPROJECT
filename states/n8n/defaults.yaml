@@ -1,0 +1,61 @@
+# -*- coding: utf-8 -*-
+# vim: ft=yaml
+
+n8n:
+  # Namespace for n8n deployment
+  namespace: core-n8n
+  
+  # Service configuration
+  service_type: ClusterIP
+  service_port: 5678
+  
+  # Image configuration
+  image:
+    repository: n8nio/n8n
+    tag: latest
+    pull_policy: IfNotPresent
+  
+  # Resource limits
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1024Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  
+  # Persistence
+  persistence:
+    enabled: true
+    size: 5Gi
+    storage_class: ""
+  
+  # Database configuration
+  database:
+    type: sqlite
+    # PostgreSQL settings
+    postgresdb:
+      host: ""
+      port: 5432
+      database: "n8n"
+      user: ""
+      password: ""
+  
+  # Environment
+  timezone: UTC
+  encryption_key: ""
+  
+  # ArgoCD integration
+  argocd:
+    enabled: true
+    project: tenants
+    repo_url: "https://gitlab.services.core.sb.eu.ifriqya.cloud/fmaddeh/fathiproj.git"
+    target_revision: master
+    apps_path: apps/charts/n8n
+    tenants_path: apps/tenants/n8n
+  
+  # Local development settings
+  local:
+    enabled: false
+    service_type: NodePort
+    service_nodeport: 30678
