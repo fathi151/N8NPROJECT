@@ -52,7 +52,7 @@ n8n:
   argocd:
     enabled: true
     project: tenants
-    repo_url: "http://gitlab.services.core.sb.eu.ifriqya.cloud/fmaddeh/fathiproj.git"
+    repo_url: "https://github.com/fathi151/N8NPROJECT.git"
     target_revision: master
     apps_path: apps/charts/n8n
     tenants_path: apps/tenants/n8n

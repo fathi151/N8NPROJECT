@@ -34,10 +34,9 @@ deploy-n8n-applicationset:
   cmd.run:
     - name: |
         export KUBECONFIG=${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}
-        kubectl apply -f /srv/salt/argocd/apps/applicationsets/n8n-app.yaml
+        kubectl apply -f /srv/salt/sre-ops/apps/applicationsets/n8n-app.yaml
     - require:
       - cmd: wait-argocd-ready
-    - onlyif: test -f /srv/salt/argocd/apps/applicationsets/n8n-app.yaml
 
 # Display n8n installation info
 n8n-install-info:

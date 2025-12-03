@@ -4,6 +4,16 @@
 {% from "n8n/map.jinja" import n8n with context %}
 {% set local_mode = salt['pillar.get']('n8n:local:enabled', False) %}
 
+# Wait for ArgoCD Application to be synced
+wait-argocd-app-synced:
+  cmd.run:
+    - name: |
+        export KUBECONFIG=${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}
+        # Try to wait for core-n8n application first, then fall back to n8n
+        kubectl wait --for=condition=Synced application/core-n8n -n argocd --timeout=300s 2>/dev/null || \
+        kubectl wait --for=condition=Synced application/n8n -n argocd --timeout=300s 2>/dev/null || \
+        (echo "Waiting for application to be created..." && sleep 30)
+
 # Configure n8n service exposure
 configure-n8n-service:
   cmd.run:
@@ -21,6 +31,8 @@ configure-n8n-service:
     - onlyif: |
         export KUBECONFIG=${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}
         kubectl get svc n8n -n {{ n8n.namespace }}
+    - require:
+      - cmd: wait-argocd-app-synced
 
 # Wait for n8n deployment to be ready
 wait-n8n-ready:
